@@ -41,6 +41,7 @@ namespace GymDemo01
             {
                 o.AddProfile(new MappingProfile()); // The Mapper Profile Class => MappingProfile => MemberMapping() in CTOR
             });
+            builder.Services.AddScoped(typeof(IGenericRepository<>) , typeof(GenericRepository<>));
 
 
             var app = builder.Build();

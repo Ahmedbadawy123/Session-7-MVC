@@ -42,12 +42,16 @@ namespace GymSystemDemo.Repositories.Classes
         {
             return await SaveAsync(ct);
         }
-
         public async Task<int> DeleteAsync(Trainer trainer, CancellationToken ct = default)
         {
             dbContext.Trainers.Remove(trainer);
             return await SaveAsync(ct);
         }
+        public async Task<bool> HasSessionsAsync(int id, CancellationToken ct = default)
+        {
+            return await dbContext.Sessions.AnyAsync(S => S.Id == id , ct);
+        }
+       
         // For Save Changes
         private async Task<int> SaveAsync(CancellationToken ct = default)
         {
@@ -62,9 +66,5 @@ namespace GymSystemDemo.Repositories.Classes
             }
         }
 
-        public async Task<bool> HasSessionsAsync(int id, CancellationToken ct = default)
-        {
-            return await dbContext.Sessions.AnyAsync(S => S.Id == id , ct);
-        }
     }
 }

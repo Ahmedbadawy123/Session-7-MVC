@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using AutoMapper.Execution;
+using GymDemo01.Entities;
 using GymSystemDemo.Repositories.Interfaces;
 using GymSystemDemo.Services.Interfaces;
 using GymSystemDemo.ViewModels.Member;
@@ -8,13 +9,15 @@ namespace GymSystemDemo.Services.Classes
 {
     public class MemberService : IMemberService
     {
-        private readonly IMemberRepository memberRepo;
+        private readonly IGenericRepository<GymDemo01.Entities.Member> memberRepo;
         private readonly IMapper mapper;
-        private readonly IMembershipRepository membershipRepo;
+        private readonly IGenericRepository<Membership> membershipRepo;
 
         // Inject MemberRepository From The Container
         // Inhect AutoMapper From The Container
-        public MemberService(IMemberRepository memberRepo ,IMapper mapper , IMembershipRepository membershipRepo)
+        public MemberService(IGenericRepository<GymDemo01.Entities.Member> memberRepo ,
+                             IMapper mapper , 
+                             IGenericRepository<Membership> membershipRepo)
         {
             this.memberRepo = memberRepo;
             this.mapper = mapper;
@@ -52,10 +55,10 @@ namespace GymSystemDemo.Services.Classes
         public async Task<bool> AddAsync(CreateMemberViewModel createMember, CancellationToken ct = default)
         {
             // Check Email Or Phone Are Existed Or NOT
-            if (await memberRepo.CheckEmailPhoneAsync(M => M.Email == createMember.Email))
+            if (await memberRepo.AnyAsync(M => M.Email == createMember.Email))
                 return false;
 
-            if (await memberRepo.CheckEmailPhoneAsync(M => M.Phone == createMember.Phone))
+            if (await memberRepo.AnyAsync(M => M.Phone == createMember.Phone))
                 return false;
 
             // Create New Member
@@ -83,9 +86,9 @@ namespace GymSystemDemo.Services.Classes
             if (member is null) return false;
 
             // Check Email Or Phone Are Unique 
-            if (await memberRepo.CheckEmailPhoneAsync(M => M.Email == updateMember.Email && M.Id != id))
+            if (await memberRepo.AnyAsync(M => M.Email == updateMember.Email && M.Id != id))
                 return false;
-            if (await memberRepo.CheckEmailPhoneAsync(M => M.Phone == updateMember.Phone && M.Id != id))
+            if (await memberRepo.AnyAsync(M => M.Phone == updateMember.Phone && M.Id != id))
                 return false;
 
             // Update Member
@@ -95,7 +98,6 @@ namespace GymSystemDemo.Services.Classes
             // Update Async
             return await memberRepo.UpdateAsync(ct) > 0;  // > 0 means Save Changes Successfully
         }
-
         public async Task<bool> DeleteMemberAsync(int id, CancellationToken ct = default)
         {
            var member = await memberRepo.GetFirstOrDefault(M => M.Id == id,  ct);
